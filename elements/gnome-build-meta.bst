@@ -26,6 +26,13 @@ config:
     # Remove when gnome-50 ships bootc >= v1.15.1 and files are identical
     gnomeos-deps/bootc.bst: gnomeos-deps/bootc.bst
 
+    # Fix gbm's thermald ref typo (v2.15.10 doesn't exist; sha is tagged v2.5.10
+    # upstream). Doing it as a local override instead of a patch_queue addition
+    # so the gbm junction hash is preserved and only thermald + reverse-deps
+    # invalidate, not the ~126 other gbm cache hits.
+    # Remove when gbm fixes this upstream.
+    gnomeos-deps/thermald.bst: gnomeos-deps/thermald.bst
+
     gnomeos-deps/plymouth-gnome-theme.bst: bluefin/plymouth-bluefin-theme.bst
 
     # Replace the element so the OCI image generates Bluefin's os-release file
