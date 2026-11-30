@@ -5,7 +5,9 @@ kind: manual
 # cost of dispatching + sandboxing + outputting a cluster action.
 
 build-depends:
-- freedesktop-sdk.bst:public-stacks/runtime-minimal.bst
+# runtime-minimal has no shell; need runtime-gnu for bash + coreutils
+# (bst runs each build command through /bin/sh).
+- freedesktop-sdk.bst:public-stacks/runtime-gnu.bst
 
 config:
   configure-commands: []
