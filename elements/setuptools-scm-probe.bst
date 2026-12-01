@@ -1,18 +1,10 @@
 kind: manual
 
-# Diagnostic probe: fetch the SAME setuptools_scm source git_repo uses
-# for freedesktop-sdk.bst:components/python3-setuptools-scm.bst and
-# inspect what ends up in the worker's sandbox when the action runs
-# via REAPI.
-#
-# Reproduces the exact git describe call that was timing out at 40s:
-#   git --git-dir /buildstream-build/.git describe
-#     --dirty --tags --long --abbrev=40 --match 'setuptools-scm-*'
-#
-# Expected outputs (if healthy sandbox): tag present under refs/tags,
-# describe returns in milliseconds.
-# Expected outputs (pathology): no matching tag ref, describe walks
-# ancestry forever, hits 60s timeout.
+# Diagnostic probe for worker-sandbox git describe. Fixes to v2:
+# - look at /buildstream-build/.git (where git_repo stages), not cwd/.git
+#   (cwd = /buildstream-build/setuptools-scm because of command-subdir)
+# - each command guarded with `|| true` so shell -e doesn't bail early
+# - minimal shell: single line with semicolons so all probes run
 
 build-depends:
 - freedesktop-sdk.bst:public-stacks/runtime-gnu.bst
@@ -33,19 +25,25 @@ variables:
 config:
   configure-commands: []
   build-commands:
-  - 'echo "=== cwd ==="; pwd'
-  - 'echo "=== top of tree ==="; ls -la | head -30'
-  - 'echo "=== .git listing ==="; ls -la .git 2>&1 || echo "(no .git dir)"'
-  - 'echo "=== .git/refs/tags ==="; ls -la .git/refs/tags/ 2>&1 || echo "(no refs/tags)"'
-  - 'echo "=== .git/packed-refs ==="; (cat .git/packed-refs 2>&1 | head -40) || echo "(no packed-refs)"'
-  - 'echo "=== .git/HEAD ==="; cat .git/HEAD 2>&1'
-  - 'echo "=== git rev-parse HEAD ==="; git rev-parse HEAD'
-  - 'echo "=== git for-each-ref (first 40) ==="; git for-each-ref --format=''%(refname) %(objecttype) %(objectname:short=12) -> %(*objectname:short=12)'' 2>&1 | head -40'
-  - 'echo "=== matched setuptools-scm tag inspection ==="; git for-each-ref ''refs/tags/setuptools-scm-*'' --format=''%(refname) type=%(objecttype)'' 2>&1'
-  - 'echo "=== TEST: EXACT failing command ==="; time timeout 60 git --git-dir /buildstream-build/.git describe --dirty --tags --long --abbrev=40 --match ''setuptools-scm-*'' 2>&1; echo "exit: $?"'
-  - 'echo "=== TEST: without --dirty ==="; time timeout 60 git --git-dir /buildstream-build/.git describe --tags --long --abbrev=40 --match ''setuptools-scm-*'' 2>&1; echo "exit: $?"'
-  - 'echo "=== TEST: minimal describe --tags ==="; time timeout 60 git describe --tags 2>&1; echo "exit: $?"'
-  - 'echo "=== probe complete ==="'
+  - |
+    set +e
+    GITDIR=/buildstream-build/.git
+    PARENT=/buildstream-build
+    echo "=== cwd ==="; pwd
+    echo "=== ls /buildstream-build (parent) ==="; ls -la "$PARENT" 2>&1 | head -40
+    echo "=== /buildstream-build/.git existence check ==="; ls -la "$GITDIR" 2>&1 | head -40
+    echo "=== /buildstream-build/.git/refs/tags ==="; ls -la "$GITDIR/refs/tags/" 2>&1
+    echo "=== /buildstream-build/.git/packed-refs ==="; (cat "$GITDIR/packed-refs" 2>&1 | head -40); echo "---"
+    echo "=== /buildstream-build/.git/HEAD ==="; cat "$GITDIR/HEAD" 2>&1; echo "---"
+    echo "=== git for-each-ref via --git-dir ==="; git --git-dir "$GITDIR" for-each-ref --format='%(refname) %(objecttype) %(objectname:short=12)' 2>&1 | head -40
+    echo "=== matched tag inspection ==="; git --git-dir "$GITDIR" for-each-ref 'refs/tags/setuptools-scm-*' --format='%(refname) type=%(objecttype)' 2>&1
+    echo "=== TEST A: EXACT failing command ==="; time timeout 60 git --git-dir "$GITDIR" describe --dirty --tags --long --abbrev=40 --match 'setuptools-scm-*' 2>&1; echo "A exit: $?"
+    echo "=== TEST B: without --dirty ==="; time timeout 60 git --git-dir "$GITDIR" describe --tags --long --abbrev=40 --match 'setuptools-scm-*' 2>&1; echo "B exit: $?"
+    echo "=== TEST C: without --match ==="; time timeout 60 git --git-dir "$GITDIR" describe --dirty --tags --long --abbrev=40 2>&1; echo "C exit: $?"
+    echo "=== TEST D: minimal ==="; time timeout 60 git --git-dir "$GITDIR" describe --tags 2>&1; echo "D exit: $?"
+    echo "=== TEST E: diff-index (the slow part of --dirty) ==="; time timeout 30 git --git-dir "$GITDIR" diff-index --quiet HEAD 2>&1; echo "E exit: $?"
+    echo "=== probe complete ==="
+    exit 0
   install-commands:
   - mkdir -p "%{install-root}/usr/share/setuptools-scm-probe"
   strip-commands: []
