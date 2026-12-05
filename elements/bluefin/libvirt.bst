@@ -23,7 +23,7 @@ sources:
 
 build-depends:
 - freedesktop-sdk.bst:public-stacks/buildsystem-meson.bst
-- freedesktop-sdk-extra.bst:components/rpcsvc-proto.bst
+- gnome-build-meta.bst:freedesktop-sdk-extra.bst:components/rpcsvc-proto.bst
 - freedesktop-sdk.bst:components/bash-completion.bst
 - freedesktop-sdk.bst:components/libxslt.bst
 - freedesktop-sdk.bst:components/python3.bst
@@ -38,11 +38,11 @@ runtime-depends:
 
 depends:
 - gnome-build-meta.bst:sdk/glib.bst
-- freedesktop-sdk-extra.bst:components/dnsmasq.bst
+- gnome-build-meta.bst:freedesktop-sdk-extra.bst:components/dnsmasq.bst
 - gnome-build-meta.bst:core-deps/ebtables.bst
-- freedesktop-sdk-extra.bst:components/qemu.bst
-- freedesktop-sdk-extra.bst:components/libpcap.bst
-- freedesktop-sdk-extra.bst:components/libssh2.bst
+- gnome-build-meta.bst:freedesktop-sdk-extra.bst:components/qemu.bst
+- gnome-build-meta.bst:freedesktop-sdk-extra.bst:components/libpcap.bst
+- gnome-build-meta.bst:freedesktop-sdk-extra.bst:components/libssh2.bst
 - gnome-build-meta.bst:core-deps/slirp-helper.bst
 - freedesktop-sdk.bst:components/audit.bst
 - freedesktop-sdk.bst:components/curl.bst

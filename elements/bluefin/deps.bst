@@ -91,8 +91,8 @@ depends:
 
   - bluefin/distrobox.bst
   - bluefin/nspawn.bst
-  - freedesktop-sdk-extra.bst:components/just.bst
-  - freedesktop-sdk-extra.bst:components/wl-clipboard.bst
+  - gnome-build-meta.bst:freedesktop-sdk-extra.bst:components/just.bst
+  - gnome-build-meta.bst:freedesktop-sdk-extra.bst:components/wl-clipboard.bst
 
   - bluefin/bindmounts.bst
   - bluefin/migrate-var-home-passwd.bst

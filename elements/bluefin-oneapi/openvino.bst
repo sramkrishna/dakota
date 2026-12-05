@@ -15,7 +15,7 @@ kind: cmake
 build-depends:
 - core/sandbox-tools.bst
 - freedesktop-sdk.bst:public-stacks/buildsystem-cmake.bst
-- freedesktop-sdk-extra.bst:components/boost.bst
+- gnome-build-meta.bst:freedesktop-sdk-extra.bst:components/boost.bst
 - bluefin-oneapi/onetbb.bst
 - bluefin-oneapi/levelzero.bst
 # intel-npu-driver provides the headers for the NPU plugin to link against.

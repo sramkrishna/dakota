@@ -16,7 +16,7 @@ build-depends:
 depends:
 - freedesktop-sdk.bst:components/gettext.bst
 - gnome-build-meta.bst:sdk/glib.bst
-- freedesktop-sdk-extra.bst:components/sassc.bst
+- gnome-build-meta.bst:freedesktop-sdk-extra.bst:components/sassc.bst
 - gnome-build-meta.bst:core/gnome-shell.bst
 
 variables:
