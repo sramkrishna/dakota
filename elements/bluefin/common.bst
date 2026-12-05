@@ -36,7 +36,7 @@ sources:
 
 build-depends:
 - core/sandbox-tools.bst
-- gnome-build-meta.bst:gnomeos-deps/just.bst
+- freedesktop-sdk-extra.bst:components/just.bst
 
 depends:
 - freedesktop-sdk.bst:public-stacks/runtime-minimal.bst
