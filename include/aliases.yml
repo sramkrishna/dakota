@@ -98,3 +98,6 @@ aliases:
   postmarketos: https://gitlab.postmarketos.org/
   samba: https://git.samba.org/
   savannah: https://git.savannah.gnu.org/git/
+  gmmlib: https://github.com/intel/gmmlib/archive/refs/tags/
+  levelzero: https://github.com/oneapi-src/level-zero/archive/refs/tags/
+  huggingface: https://huggingface.co/
