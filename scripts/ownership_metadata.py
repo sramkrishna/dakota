@@ -588,9 +588,19 @@ def _load_final(path: Path) -> dict[str, Any]:
 def _os_release_change(expected: dict[str, Any], actual: dict[str, Any]) -> bool:
     if expected.get("type") != actual.get("type") or expected.get("type") != "file":
         return False
-    for key in ("mode", "uid", "gid", "mtime_ns", "hardlink", "xattrs"):
+    for key in ("mode", "uid", "gid", "mtime_ns", "hardlink"):
         if expected.get(key) != actual.get(key):
             return False
+    # xattrs: strip security.selinux before comparison. The bst sandbox does
+    # not preserve security.* xattrs in the sidecar capture (left as {}), but
+    # a fuse-overlayfs image mount (unavoidable on k8s/rootless podman)
+    # synthesizes security.selinux=system_u:object_r:fusefs_t:s0 on every
+    # file. The SELinux type here reflects the mount, not the file; bootc +
+    # composefs reapply real labels at install time via xattrs splitstream.
+    exp_x = {k: v for k, v in (expected.get("xattrs") or {}).items() if k != "security.selinux"}
+    act_x = {k: v for k, v in (actual.get("xattrs") or {}).items() if k != "security.selinux"}
+    if exp_x != act_x:
+        return False
     # This validator is called after snapshots are computed; read values are
     # supplied as hashes, so compare actual files at the caller instead.
     return True
