@@ -57,6 +57,19 @@ def _xattrs(path: Path, expected: os.stat_result) -> dict[str, str]:
     """Read every xattr without following symlinks, including capabilities."""
     values = {}
     for name in sorted(os.listxattr(path, follow_symlinks=False)):
+        # Skip security.selinux. fuse-overlayfs (rootless/k8s/nested
+        # overlay — the podman storage backend for every stacked-overlay
+        # environment) synthesizes security.selinux=system_u:object_r:fusefs_t:s0
+        # on every entry; it reflects the mount, not the file. bst's
+        # buildbox-casd drops security.* from sidecar captures for the
+        # same portability reason, so including it here produces spurious
+        # mismatches in FUSE-mounted exports (the os-release content check
+        # and the /sys emptiness check both fail on this). Real SELinux
+        # labels are reapplied at install time by bootc + composefs via
+        # the xattrs splitstream — this snapshot is for file identity, not
+        # security policy.
+        if name == "security.selinux":
+            continue
         value = os.getxattr(path, name, follow_symlinks=False)
         values[name] = base64.b64encode(value).decode("ascii")
     current = os.lstat(path)
