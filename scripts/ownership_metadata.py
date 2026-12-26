@@ -587,9 +587,11 @@ def _load_final(path: Path) -> dict[str, Any]:
 
 def _os_release_change(expected: dict[str, Any], actual: dict[str, Any]) -> bool:
     if expected.get("type") != actual.get("type") or expected.get("type") != "file":
+        print(f"DEBUG_OS_RELEASE: type mismatch expected={expected.get('type')!r} actual={actual.get('type')!r}", file=__import__("sys").stderr)
         return False
     for key in ("mode", "uid", "gid", "mtime_ns", "hardlink", "xattrs"):
         if expected.get(key) != actual.get(key):
+            print(f"DEBUG_OS_RELEASE: {key} mismatch expected={expected.get(key)!r} actual={actual.get(key)!r}", file=__import__("sys").stderr)
             return False
     # This validator is called after snapshots are computed; read values are
     # supplied as hashes, so compare actual files at the caller instead.
@@ -607,7 +609,10 @@ def _only_export_substitutions(old: list[str], actual_root: Path, expected: dict
     if not _os_release_change(expected, actual):
         return False
     new = _release_lines(actual_root / "usr/lib/os-release")
+    print(f"DEBUG_OS_RELEASE: line counts old={len(old)} new={len(new)}", file=__import__("sys").stderr)
     if len(old) != len(new):
+        print(f"DEBUG_OS_RELEASE: old lines: {old!r}", file=__import__("sys").stderr)
+        print(f"DEBUG_OS_RELEASE: new lines: {new!r}", file=__import__("sys").stderr)
         return False
     allowed = re.compile(r"^(VERSION_ID|IMAGE_VERSION)=.*(?:\n)?$")
     return all(left == right or (allowed.match(left) and allowed.match(right) and left.split("=", 1)[0] == right.split("=", 1)[0]) for left, right in zip(old, new))
